@@ -4,6 +4,7 @@ members = [
   "crates/ast-render",
   "tools/ast-bench",
   "tools/ast-spike",
+  "tools/ast-gpui",
 ]
 
 [workspace.package]
