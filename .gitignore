@@ -17,5 +17,6 @@ Thumbs.db
 *~
 
 # Node dependencies for the diagram checker. Installed by CI, not committed.
-node_modules/
+# No trailing slash: this also matches a symlink to a local node_modules.
+node_modules
 package-lock.json
