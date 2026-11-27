@@ -1,0 +1,19 @@
+[package]
+name = "ast-spike"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Phase 0 spike: a window with an animated circle and frame time."
+
+[dependencies]
+ast-core = { path = "../../crates/ast-core" }
+wgpu = { workspace = true, features = ["vulkan"] }
+winit = { version = "0.30.5", default-features = false, features = ["x11", "rwh_06"] }
+pollster = "1.0.3"
+log = "0.4.22"
+env_logger = "0.11.4"
+
+[lints]
+workspace = true
