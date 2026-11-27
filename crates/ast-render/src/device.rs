@@ -6,6 +6,8 @@
 
 use std::fmt;
 
+use pollster as _;
+
 /// A handle to a live GPU device and its queue.
 #[derive(Debug)]
 pub struct Device {
@@ -75,9 +77,20 @@ impl Device {
             return Err(DeviceError::SoftwareOnly);
         }
 
+        // Ask for timestamp queries so the frame profiler can measure each
+        // pass. `TIMESTAMP_QUERY_INSIDE_PASSES` is what lets a timestamp be
+        // written between two draws inside one render pass — that is how a
+        // per-pass measurement is taken. The adapter may not have them; the
+        // profiler degrades to a no-op when they are missing.
+        let features =
+            wgpu::Features::TIMESTAMP_QUERY | wgpu::Features::TIMESTAMP_QUERY_INSIDE_PASSES;
+        if !adapter.features().contains(features) {
+            log::warn!("adapter does not support TIMESTAMP_QUERY — the frame profiler is disabled");
+        }
+
         let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
             label: Some("ast-render device"),
-            required_features: wgpu::Features::empty(),
+            required_features: features,
             required_limits: wgpu::Limits::default(),
             experimental_features: wgpu::ExperimentalFeatures::default(),
             memory_hints: wgpu::MemoryHints::default(),

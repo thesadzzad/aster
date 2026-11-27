@@ -172,6 +172,37 @@ Everything here is pure. No GPU, no clock, no files.
 
 **Phase 2 is done when:** we can draw a rounded rectangle with text in it, in under 1ms of CPU and 4ms of GPU, at 1440p.
 
+### Where Phase 2 landed
+
+All seven tasks are done. The checks live in the code, not in a checklist:
+
+| Task | The check | Where |
+|------|-----------|-------|
+| 2.1 | `adapter_rejects_software` | `crates/ast-render/src/device.rs` |
+| 2.2 | `blit_no_readback` | `crates/ast-render/tests/gpu_smoke.rs` |
+| 2.3 | one draw call for a whole menu bar | `crates/ast-render/src/pass/shape.rs` |
+| 2.4 | `shaping_cache_hits`, `atlas_allocates_without_overlap`, `atlas_grows_when_full` | `crates/ast-render/src/text/`, `crates/ast-render/src/atlas/` |
+| 2.5 | the blur costs under 0.8ms at 1440p | `tools/ast-bench/benches/render_pass.rs` |
+| 2.6 | `blit_no_readback` | `crates/ast-render/src/export.rs` |
+| 2.7 | the benchmark reports all four passes | `crates/ast-render/src/profiler.rs` |
+
+Three things the build order did not say, which the code needed anyway:
+
+- **The layers hold premultiplied alpha.** The composite adds them straight on
+  top of each other. If a layer held straight alpha, the edges of every
+  rounded rectangle would show a dark fringe.
+- **The blur needs a scratch texture.** The horizontal pass writes to it and
+  the vertical pass reads it. Reading and writing the same texture in one
+  render pass is not allowed, and the horizontal pass cannot write to the
+  backdrop it is reading.
+- **The GPU time needs `TIMESTAMP_QUERY_INSIDE_PASSES`,** not just
+  `TIMESTAMP_QUERY`. Without it, wgpu refuses to write a timestamp between
+  two draws — which is the only way to time one pass.
+
+The frame profiler reads its timings back without blocking the render loop:
+`request_timings` starts the copy, and `timings` picks it up on a later
+frame once the driver says it has landed.
+
 ---
 
 ## Phase 3 — `ast-ui` (weeks 5–6)

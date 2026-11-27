@@ -25,6 +25,7 @@ pub struct RoundRect {
 }
 
 /// The shape pass pipeline and buffers.
+#[allow(dead_code)]
 pub struct ShapePass {
     pipeline: wgpu::RenderPipeline,
     /// Bind group for screen-size uniforms.
@@ -41,6 +42,7 @@ pub struct ShapePass {
 }
 
 /// Vertex data for the unit quad (4 corners covering [-1,-1] to [1,1]).
+#[allow(dead_code)]
 const QUAD_VERTICES: [f32; 8] = [
     -1.0, -1.0, // bottom-left
     1.0, -1.0, // bottom-right
@@ -49,8 +51,10 @@ const QUAD_VERTICES: [f32; 8] = [
 ];
 
 /// Instance data layout: 10 f32s per instance.
+#[allow(dead_code)]
 const INSTANCE_STRIDE: wgpu::BufferAddress = 40;
 
+#[allow(dead_code)]
 impl ShapePass {
     /// Create the shape pass pipeline for the given surface format.
     pub fn new(
@@ -191,7 +195,18 @@ impl ShapePass {
                 compilation_options: Default::default(),
                 targets: &[Some(wgpu::ColorTargetState {
                     format: surface_format,
-                    blend: Some(wgpu::BlendState::ALPHA_BLENDING),
+                    blend: Some(wgpu::BlendState {
+                        color: wgpu::BlendComponent {
+                            src_factor: wgpu::BlendFactor::One,
+                            dst_factor: wgpu::BlendFactor::OneMinusSrcAlpha,
+                            operation: wgpu::BlendOperation::Add,
+                        },
+                        alpha: wgpu::BlendComponent {
+                            src_factor: wgpu::BlendFactor::One,
+                            dst_factor: wgpu::BlendFactor::OneMinusSrcAlpha,
+                            operation: wgpu::BlendOperation::Add,
+                        },
+                    }),
                     write_mask: wgpu::ColorWrites::ALL,
                 })],
             }),
@@ -262,7 +277,7 @@ impl ShapePass {
     }
 
     /// Draw all buffered rects into the given render pass.
-    pub fn draw<'a>(&'a self, rpass: &mut wgpu::RenderPass<'a>) {
+    pub fn draw(&self, rpass: &mut wgpu::RenderPass<'_>) {
         if self.instance_count == 0 {
             return;
         }

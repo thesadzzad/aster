@@ -9,6 +9,7 @@ description = "The benchmarks and the performance gate for Aster."
 
 [dependencies]
 ast-core = { path = "../../crates/ast-core" }
+ast-render = { path = "../../crates/ast-render" }
 criterion = { version = "0.5", features = ["html_reports"] }
 
 [[bench]]
@@ -19,8 +20,14 @@ harness = false
 name = "animation"
 harness = false
 
+[[bench]]
+name = "render_pass"
+harness = false
+
 [dev-dependencies]
 criterion = "0.5"
+pollster = "1.0.3"
+wgpu = { workspace = true }
 
 [lints.rust]
 unsafe_code = "forbid"

@@ -44,7 +44,8 @@ fn vs_main(
     let ny = 1.0 - py / uniforms.screen_height * 2.0;
 
     out.position = vec4<f32>(nx, ny, 0.0, 1.0);
-    out.color = rect_color;
+    // Premultiplied alpha: the composite pass adds layers straight on top.
+    out.color = vec4<f32>(rect_color.rgb * rect_color.a, rect_color.a);
     out.rect_center = rect_center;
     out.rect_size = rect_size;
     out.rect_radius = rect_radius;
@@ -62,22 +63,21 @@ fn fs_main(
     @location(4) rect_stroke: f32,
     @builtin(position) frag_pos: vec4<f32>,
 ) -> @location(0) vec4<f32> {
-    // Convert fragment clip-space position back to pixels.
-    let px = (frag_pos.x + 1.0) * 0.5 * uniforms.screen_width;
-    let py = (1.0 - (frag_pos.y + 1.0) * 0.5) * uniforms.screen_height;
-    let p = vec2<f32>(px, py);
+    // `@builtin(position)` in the fragment stage is already in framebuffer
+    // pixels, with the origin at the top-left.
+    let p = frag_pos.xy;
 
-    // Rounded rect signed-distance field (centered at rect_center).
-    let d = rect_center - p;
-    let ad = abs(d);
-    let half = rect_size * 0.5;
-    let outside = max(ad - half + rect_radius, 0.0);
-    let signed = length(outside) - rect_radius;
+    // Signed distance to a rounded box centred at rect_center.
+    let q = abs(p - rect_center) - rect_size * 0.5 + rect_radius;
+    let signed = length(max(q, vec2<f32>(0.0))) + min(max(q.x, q.y), 0.0) - rect_radius;
 
-    let inside = signed <= 0.0;
-    let at_stroke = rect_stroke > 0.0 && signed <= rect_stroke;
-
-    if inside || at_stroke {
+    if rect_stroke > 0.0 {
+        // Stroke only: the band of width rect_stroke just inside the edge.
+        if signed <= 0.0 && signed >= -rect_stroke {
+            return color;
+        }
+    } else if signed <= 0.0 {
+        // Filled.
         return color;
     }
     discard;

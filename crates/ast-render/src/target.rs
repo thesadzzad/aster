@@ -30,6 +30,8 @@ pub enum TargetError {
     View(String),
     /// dma-buf export is not supported on this backend.
     ExportUnsupported,
+    /// The dma-buf export failed for some other reason.
+    Export(String),
 }
 
 impl fmt::Display for TargetError {
@@ -39,6 +41,9 @@ impl fmt::Display for TargetError {
             TargetError::View(msg) => write!(f, "failed to create target view: {msg}"),
             TargetError::ExportUnsupported => {
                 write!(f, "dma-buf export not supported on this backend")
+            }
+            TargetError::Export(msg) => {
+                write!(f, "dma-buf export failed: {msg}")
             }
         }
     }
@@ -118,6 +123,11 @@ impl Target {
         &self.view
     }
 
+    /// Return the target's texture.
+    pub fn texture(&self) -> &wgpu::Texture {
+        &self.texture
+    }
+
     /// Return the target's texture format.
     pub fn format(&self) -> wgpu::TextureFormat {
         self.format
@@ -131,12 +141,8 @@ impl Target {
     ///
     /// Returns `ExportUnsupported` on backends where dma-buf export is not
     /// available through wgpu's public API.
-    pub fn export_dma_buf(&self, _device: &wgpu::Device) -> Result<(i32, u64), TargetError> {
-        // wgpu 30.0.2 does not expose the raw VkDevice or VkDeviceMemory
-        // through its public API, so dma-buf export cannot be implemented
-        // here yet. Wiring `ash` directly to the Vulkan device is deferred
-        // to Task 2.6 (composite and export).
-        Err(TargetError::ExportUnsupported)
+    pub fn export_dma_buf(&self, device: &wgpu::Device) -> Result<(i32, u64), TargetError> {
+        crate::export::export_dma_buf(device, self)
     }
 }
 
