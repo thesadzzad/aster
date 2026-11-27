@@ -403,25 +403,26 @@ impl State {
         let width = self.size.width as f32;
         let height = self.size.height as f32;
 
-        let cx = width / 2.0 + circle_x;
-        let cy = height / 2.0;
-        let scale = CIRCLE_RADIUS.min(width / 4.0);
+        // Convert pixel coords to clip space (-1..1). Y is flipped because
+        // clip space +Y is up while screen +Y is down.
+        let cx = (width / 2.0 + circle_x) / width * 2.0 - 1.0;
+        let cy = 1.0 - (height / 2.0) / height * 2.0;
+        let sx = CIRCLE_RADIUS.min(width / 4.0) / width * 2.0;
+        let sy = CIRCLE_RADIUS.min(height / 4.0) / height * 2.0;
         const SEGMENTS: usize = 64;
 
-        // Build the circle as a triangle fan: centre point + ring vertices.
-        // Each vertex is [x, y, r, g, b, a] = 24 bytes.
-        // Triangle list: each sector is (centre, ring[i], ring[i+1]).
+        // Build the circle as a triangle list: each sector is
+        // (centre, ring[i], ring[i+1]).
         let mut ring: Vec<[f32; 2]> = Vec::with_capacity(SEGMENTS + 1);
         for i in 0..=SEGMENTS {
             let angle = i as f32 * 2.0 * std::f32::consts::PI / SEGMENTS as f32;
-            ring.push([cx + angle.cos() * scale, cy + angle.sin() * scale]);
+            ring.push([cx + angle.cos() * sx, cy - angle.sin() * sy]);
         }
         let mut circle_vertices: Vec<[f32; 6]> = Vec::with_capacity(SEGMENTS * 3);
         for i in 0..SEGMENTS {
             circle_vertices.push([cx, cy, 0.4, 0.7, 1.0, 1.0]); // centre
             circle_vertices.push([ring[i][0], ring[i][1], 0.2, 0.5, 0.8, 1.0]); // ring i
             circle_vertices.push([ring[i + 1][0], ring[i + 1][1], 0.2, 0.5, 0.8, 1.0]);
-            // ring i+1
         }
 
         let circle_bytes: Vec<u8> = circle_vertices
