@@ -88,6 +88,7 @@ impl ApplicationHandler for App {
             self.state = state;
             self.window = Some(window);
             self.spring = spring;
+            self.window.as_ref().unwrap().request_redraw();
         }
     }
 
@@ -345,7 +346,7 @@ impl State {
                 })],
             }),
             primitive: wgpu::PrimitiveState {
-                topology: wgpu::PrimitiveTopology::TriangleStrip,
+                topology: wgpu::PrimitiveTopology::TriangleList,
                 ..Default::default()
             },
             depth_stencil: None,
@@ -409,18 +410,18 @@ impl State {
 
         // Build the circle as a triangle fan: centre point + ring vertices.
         // Each vertex is [x, y, r, g, b, a] = 24 bytes.
-        let mut circle_vertices: Vec<[f32; 6]> = Vec::with_capacity(SEGMENTS + 2);
-        circle_vertices.push([cx, cy, 0.4, 0.7, 1.0, 1.0]); // centre, blue
+        // Triangle list: each sector is (centre, ring[i], ring[i+1]).
+        let mut ring: Vec<[f32; 2]> = Vec::with_capacity(SEGMENTS + 1);
         for i in 0..=SEGMENTS {
             let angle = i as f32 * 2.0 * std::f32::consts::PI / SEGMENTS as f32;
-            circle_vertices.push([
-                cx + angle.cos() * scale,
-                cy + angle.sin() * scale,
-                0.2,
-                0.5,
-                0.8,
-                1.0,
-            ]);
+            ring.push([cx + angle.cos() * scale, cy + angle.sin() * scale]);
+        }
+        let mut circle_vertices: Vec<[f32; 6]> = Vec::with_capacity(SEGMENTS * 3);
+        for i in 0..SEGMENTS {
+            circle_vertices.push([cx, cy, 0.4, 0.7, 1.0, 1.0]); // centre
+            circle_vertices.push([ring[i][0], ring[i][1], 0.2, 0.5, 0.8, 1.0]); // ring i
+            circle_vertices.push([ring[i + 1][0], ring[i + 1][1], 0.2, 0.5, 0.8, 1.0]);
+            // ring i+1
         }
 
         let circle_bytes: Vec<u8> = circle_vertices
@@ -460,7 +461,7 @@ impl State {
 
             render_pass.set_pipeline(&self.pipeline);
             render_pass.set_vertex_buffer(0, circle_buffer.slice(..));
-            render_pass.draw(0..(SEGMENTS + 2) as u32, 0..1);
+            render_pass.draw(0..(SEGMENTS * 3) as u32, 0..1);
         }
 
         // Draw the frame-time text as textured quads using a 5x7 bitmap font.
