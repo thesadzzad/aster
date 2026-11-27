@@ -315,7 +315,6 @@ impl FrameProfiler {
             let Ok(view) = slice.get_mapped_range() else {
                 return self.last_timings.clone();
             };
-            self.readback_mapped = true;
             // Each pass has a (begin, end) pair of u64 timestamps, at its own
             // 256-byte aligned slot in the buffer.
             let stride = (Self::PASS_STRIDE.next_multiple_of(Self::RESOLVE_ALIGNMENT) / 8) as usize;
@@ -329,6 +328,10 @@ impl FrameProfiler {
                 }
             }
         }
+        // The buffer must be unmapped before the driver can copy into it
+        // again on the next frame.
+        readback_buffer.unmap();
+        self.readback_mapped = false;
         self.readback_pending = false;
         self.last_timings = Some(timings.clone());
         Some(timings)

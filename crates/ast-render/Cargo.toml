@@ -13,6 +13,9 @@ pollster = "1.0.3"
 log = "0.4.22"
 bytemuck.workspace = true
 
+[target.'cfg(unix)'.dependencies]
+gbm = { version = "0.18", default-features = false }
+
 [lints]
 workspace = true
 
