@@ -1,0 +1,17 @@
+# Prowl's code index — a local cache, not source.
+.prowl/
+.prowl-setup.lock
+
+# Obsidian's workspace state is per-machine and per-window.
+# The rest of .obsidian/ (app.json, appearance.json, core-plugins.json)
+# is settings that belong in the repository.
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.obsidian/plugins/*/data.json
+
+# Editor and OS noise.
+.DS_Store
+Thumbs.db
+*.swp
+*~

@@ -1,0 +1,70 @@
+# Coding plan
+
+**This folder is the blueprint. Later, an AI turns it into real code.**
+
+Everything here is written to be **executable**: exact file paths, exact module names, exact function signatures, exact dependency versions. Nothing is described in prose that could be interpreted two ways.
+
+## How to read this
+
+Each crate has one file. Inside it you find:
+
+| Part | What it tells you |
+|---|---|
+| **Purpose** | One paragraph. What this crate is for. |
+| **Depends on / used by** | The exact crate names, to check the layering rule. |
+| **Files** | A table: the exact path of every file, and what lives in it. |
+| **Public API** | Every public function and type, with its full signature. |
+| **Internal notes** | The parts that are easy to get wrong. |
+
+## The layering rule
+
+```
+ast-core      ← nothing. Pure logic.
+ast-render    ← ast-core
+ast-ui        ← ast-core
+ast-ipc       ← ast-core
+ast-wm        ← ast-core, ast-ipc
+ast-settings  ← ast-core, ast-ipc
+ast-notify    ← ast-core, ast-ipc
+ast-clipboard ← ast-core, ast-ipc
+ast-portal    ← ast-core, ast-ipc
+ast-files     ← ast-core, ast-ui, ast-render, ast-ipc
+ast-shell     ← ast-ui, ast-render, ast-core, ast-ipc
+ast-greeter   ← ast-ui, ast-render, ast-core, ast-ipc
+ast-compositor← ast-wm, ast-protocol
+astd          ← ast-core, ast-ipc, ast-settings, ast-notify, ast-clipboard
+ast-protocol  ← nothing
+```
+
+**An arrow points upward.** A crate may only use crates below it. A script in CI reads `cargo metadata` and fails the build if this breaks.
+
+## The documents
+
+| File | What it covers |
+|---|---|
+| [[06-Coding/00 Overview]] | The workspace, the build order, how to hand this to an AI |
+| [[06-Coding/01 ast-core]] | Pure logic: state, layout, animation, settings schema |
+| [[06-Coding/02 ast-render]] | The GPU: device, passes, glyph atlas, buffer export |
+| [[06-Coding/03 ast-ui]] | The design system: tokens, widgets, accessibility |
+| [[06-Coding/04 ast-ipc]] | The socket: framing, codecs, handshake, scopes |
+| [[06-Coding/05 ast-wm and ast-compositor]] | Windows, tiling, the Wayland server, greeter mode |
+| [[06-Coding/06 ast-shell and ast-greeter]] | The panels: menu bar, dock, island, launcher, login screen |
+| [[06-Coding/07 astd and services]] | The daemon: settings, notifications, clipboard, PAM |
+| [[06-Coding/08 Packages]] | Every dependency, pinned, with the reason and the licence |
+| [[06-Coding/09 Wire protocol]] | Every message, every field, every scope |
+| [[06-Coding/10 Build order]] | Task-by-task: what to build, in what order, with what done-when |
+
+## The three rules the code follows
+
+1. **`ast-core` is pure.** No files, no network, no threads, no clock reads, no GPU. Everything in it is a function you can call with fake inputs and get the same answer.
+2. **`unsafe` only in five crates.** `ast-render`, `ast-ui`, `ast-compositor`, `ast-protocol`, `ast-splash`. Everything else has `#![forbid(unsafe_code)]`.
+3. **Every budget is a test.** Performance claims live in `ast-bench`, not in a document.
+
+## The package versions are pinned
+
+See [[06-Coding/08 Packages]]. Every version there was checked against crates.io. **Do not float these.** A distribution that changes its dependency versions on every build is not reproducible.
+
+## Next
+
+- [[06-Coding/00 Overview]] — start here
+- [[06-Coding/10 Build order]] — the task list
