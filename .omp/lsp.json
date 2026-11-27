@@ -1,0 +1,7 @@
+{
+  "servers": {
+    "rust-analyzer": {
+      "command": "/usr/bin/rust-analyzer"
+    }
+  }
+}

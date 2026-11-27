@@ -1,0 +1,17 @@
+[package]
+name = "ast-render"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "GPU rendering for Aster: Vulkan device, surface, shape pass, text, blur, composite."
+
+[dependencies]
+wgpu.workspace = true
+pollster = "1.0.3"
+log = "0.4.22"
+bytemuck.workspace = true
+
+[lints]
+workspace = true

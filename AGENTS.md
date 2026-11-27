@@ -31,8 +31,12 @@ there; the CLI needs no server and is the first choice.
 
 Auto-generated from the Prowl index, refreshed on each `overview`/`init`. Prefer retrieving from Prowl (and reading the cited files) over grepping or relying on training memory; this is the current shape of the repo.
 
-- size: 48 files, 719 symbols, 0 edges (resolved 0, external deps 0, unresolved 0)
-- languages: markdown:44 json:4
+- size: 92 files, 1146 symbols, 146 edges (resolved 72, external deps 72, unresolved 2)
+- languages: markdown:46 rust:32 toml:7 json:3 python:2 javascript:1 yaml:1
+- subsystems: crates/ast-core(22,rust) · crates/ast-render(6,rust) · tools/ast-bench(2,rust)
+- entrypoints: crates/ast-core/src/lib.rs · tools/ast-bench/benches/layout.rs · crates/ast-render/src/lib.rs · tools/ast-bench/benches/animation.rs · tools/ast-spike/src/main.rs
+- central files (most depended-on): crates/ast-core/src/ids.rs · crates/ast-core/src/geometry.rs · crates/ast-core/src/anim/curve.rs · crates/ast-core/src/settings/value.rs · crates/ast-core/src/anim/spring.rs
+- read these guides first: README.md · docs/02-Architecture/Boot chain.md · docs/02-Architecture/Crate map.md · docs/02-Architecture/How Aster is built.md · docs/02-Architecture/Rendering.md · docs/06-Coding/00 Overview.md
 
 Depth on demand: `prowl find|def|outline|references <name>`, `search <text>`, `context search "<question>"`, `sketch <ui>`.
 <!-- /prowl-agent:map -->

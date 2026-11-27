@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-  "crates/ast-core",
+  "crates/ast-render",
   "tools/ast-bench",
   "tools/ast-spike",
 ]
