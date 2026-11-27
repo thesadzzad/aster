@@ -1,0 +1,16 @@
+[package]
+name = "ast-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pure logic for Aster: layout, animation, settings, and the wire types."
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"

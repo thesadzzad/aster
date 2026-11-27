@@ -1,0 +1,26 @@
+[package]
+name = "ast-bench"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The benchmarks and the performance gate for Aster."
+
+[dependencies]
+ast-core = { path = "../../crates/ast-core" }
+criterion = { version = "0.5", features = ["html_reports"] }
+
+[[bench]]
+name = "layout"
+harness = false
+
+[[bench]]
+name = "animation"
+harness = false
+
+[dev-dependencies]
+criterion = "0.5"
+
+[lints.rust]
+unsafe_code = "forbid"
