@@ -15,3 +15,7 @@
 Thumbs.db
 *.swp
 *~
+
+# Node dependencies for the diagram checker. Installed by CI, not committed.
+node_modules/
+package-lock.json

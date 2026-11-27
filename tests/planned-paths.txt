@@ -1,0 +1,51 @@
+# Paths that are planned but do not exist yet.
+#
+# The blueprint in 06-Coding/ names the files the code will live in. Those
+# files are not written yet, so the path checker treats them as expected.
+#
+# Every entry here is a promise. When the file is created, remove its line.
+# A path that is neither present nor listed here is a typo, and fails the build.
+
+# --- The Rust workspace -------------------------------------------------
+crates/ast-core
+crates/ast-render
+crates/ast-ui
+crates/ast-ipc
+crates/ast-protocol
+crates/ast-wm
+crates/ast-compositor
+crates/ast-shell
+crates/ast-greeter
+crates/ast-settings
+crates/ast-notify
+crates/ast-clipboard
+crates/ast-portal
+crates/ast-files
+crates/astd
+crates/ast-pkg
+tools/ast-cfg
+tools/ast-theme
+tools/ast-sketch
+tools/ast-bench
+
+# --- The build scripts --------------------------------------------------
+tests/check-layering.sh
+tests/check-no-unsafe.sh
+tools/vendor.sh
+
+# --- The Arch packages --------------------------------------------------
+packages/aster-core/PKGBUILD
+packages/aster-shell/PKGBUILD
+packages/aster-session/aster-session.service
+packages/aster-session/astd.service
+packages/aster-session/aster.desktop
+packages/aster-protocol
+packages/aster-boot
+packages/aster-config/themes/default.toml
+
+# --- The system files ---------------------------------------------------
+system/kernel/config
+system/plymouth/aster.theme
+
+# --- Individual source files --------------------------------------------
+crates/ast-protocol/build.rs

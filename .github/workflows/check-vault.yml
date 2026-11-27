@@ -1,0 +1,41 @@
+name: Check the vault
+
+# Keeps the planning documents honest: every link must resolve, every
+# referenced path must exist, and every mermaid diagram must parse.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Links, paths, and diagrams
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check every link resolves
+        run: python3 tests/check-links.py
+
+      - name: Check every referenced path exists
+        run: python3 tests/check-paths.py
+
+      - name: Install the diagram parser
+        run: npm install --no-save --no-fund --no-audit mermaid@12 jsdom@31
+
+      - name: Check the mermaid diagrams parse
+        run: node tests/check-mermaid.mjs
